@@ -24,7 +24,7 @@ const About = () => {
           >
             PDF Editor & AI: Anti-Gravity
           </a>
-          , is live on the Play Store with 2300+ installs, 24 paid lifetime
+          , is live on the Play Store with 2300+ installs, 26 paid lifetime
           sales across 11 countries, and a 5★ rating. I built it solo with React,
           Capacitor, Supabase, Gemini API, Google Play Billing, HMAC validation,
           and Play Integrity.

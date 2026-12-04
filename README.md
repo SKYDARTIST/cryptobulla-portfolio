@@ -14,7 +14,7 @@ React · TypeScript · GSAP · Three.js · WebGL · Vite · CSS
 
 ## Projects Featured
 
-- **Anti-Gravity: Private AI PDF** — Android app on Google Play; 2300+ installs and 24 paid lifetime sales across 11 countries (reported by Aakash, November 2, 2026; not independently checked against Play Console).
+- **Anti-Gravity: Private AI PDF** — Android app on Google Play; 2,300+ installs across 11 countries and 26 paid lifetime purchases as of December 4, 2026.
 - **AEO-Pixii** — AI search visibility diagnostic built for a take-home assessment.
 - **LinkedIn DM Automation** — n8n-based outreach workflow with reply handling and sender limits.
 - **CareerPilot AI** — Job discovery and application-draft pipeline.
