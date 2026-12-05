@@ -35,12 +35,11 @@
   object-fit: contain;
   object-position: bottom;
   mix-blend-mode: screen;
-  /* Fade all 4 edges into black to kill the square box */
+  /* Fade all 4 edges cleanly inside the image bounds */
   -webkit-mask-image:
-    radial-gradient(ellipse 80% 90% at 50% 58%, black 52%, transparent 100%);
+    radial-gradient(ellipse 47% 45% at 50% 54%, black 42%, rgba(0, 0, 0, 0.5) 70%, transparent 96%);
   mask-image:
-    radial-gradient(ellipse 80% 90% at 50% 58%, black 52%, transparent 100%);
-  filter: drop-shadow(0 0 80px rgba(180, 100, 255, 0.55));
+    radial-gradient(ellipse 47% 45% at 50% 54%, black 42%, rgba(0, 0, 0, 0.5) 70%, transparent 96%);
   animation: avatarFloat 4s ease-in-out infinite;
 }
 

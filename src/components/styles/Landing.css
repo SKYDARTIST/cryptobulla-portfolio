@@ -10,6 +10,7 @@
   margin: auto;
   height: 100%;
   position: relative;
+  z-index: 10;
   max-width: var(--cMaxWidth);
 }
 .landing-circle1 {
@@ -87,18 +88,21 @@
 }
 .character-rim {
   position: absolute;
-  width: 400px;
-  height: 400px;
+  width: 420px;
+  height: 420px;
   z-index: 1;
-  background-color: #f59bf8;
-  transform: translate(-50%, 36%) scaleX(1.4);
-  box-shadow: inset 66px 35px 85px 0px rgba(85, 0, 255, 0.65);
+  background: radial-gradient(circle, rgba(194, 164, 255, 0.45), rgba(85, 0, 255, 0.25) 45%, transparent 72%);
   filter: blur(50px);
   border-radius: 50%;
-  top: 50%;
+  top: 42%;
   left: 50%;
-  transform: translate(-50%, 100%) scale(1.4);
+  transform: translate(-50%, -50%) scale(1.15);
   opacity: 0;
+}
+@keyframes backlight {
+  to {
+    opacity: 0.75;
+  }
 }
 .character-model {
   height: 80%;
@@ -318,7 +322,7 @@ h2.landing-info-h2 {
   .landing-info {
     bottom: auto;
     top: 51%;
-    z-index: inherit;
+    z-index: 10;
     text-align: left;
     transform: translate(0%, -50%);
     right: auto;
@@ -336,7 +340,7 @@ h2.landing-info-h2 {
   .landing-info {
     bottom: auto;
     top: 51%;
-    z-index: inherit;
+    z-index: 10;
     text-align: left;
     transform: translate(0%, -50%);
     right: auto;
