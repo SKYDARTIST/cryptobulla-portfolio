@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "./styles/Work.css";
 import { MdArrowOutward } from "react-icons/md";
+import VideoModal, { VideoModalSource } from "./VideoModal";
+import { useCardEffects } from "./utils/useCardEffects";
 
 type Project = {
   number: string;
@@ -12,11 +14,20 @@ type Project = {
   size: "lg" | "md" | "sm";
   accent?: string;
   image?: string;
+  framed?: boolean;
   gradient?: string;
   demoVideo?: string;
   videoId?: string;
   githubLink?: string;
 };
+
+function toDrivePreviewUrl(url: string): string {
+  const match = url.match(/\/file\/d\/([^/]+)/);
+  if (match?.[1]) {
+    return `https://drive.google.com/file/d/${match[1]}/preview`;
+  }
+  return url;
+}
 
 const projects: Project[] = [
   {
@@ -28,7 +39,8 @@ const projects: Project[] = [
     desc: "Private AI PDF on the Play Store.",
     size: "lg",
     accent: "2300+ installs · 26 paid sales · 11 countries · 5★",
-    image: "/images/work-antigravity.png",
+    image: "/images/work-antigravity.webp",
+    framed: true,
     demoVideo: "https://drive.google.com/file/d/1NRlvMLsLzVk7_dEa2TiDYkyF-QOhaakx/view?usp=drivesdk",
   },
   {
@@ -40,7 +52,8 @@ const projects: Project[] = [
     desc: "AI Engine Optimization diagnostic for Amazon sellers. Type a buyer query — see which competitors AI recommends and exactly why. Get fix recommendations in 30 seconds.",
     size: "lg",
     accent: "Built in 48 hrs · Submitted as take-home assessment",
-    image: "/images/aeo-pixii.png",
+    image: "/images/aeo-pixii.webp",
+    framed: true,
     videoId: "cJbJvRsrQLM",
     githubLink: "https://github.com/SKYDARTIST/AEO-Pixii",
   },
@@ -53,7 +66,7 @@ const projects: Project[] = [
     desc: "6-workflow LinkedIn outreach system. Sends connection requests, follows up with 3-stage messages at 48h intervals, detects replies via webhook, withdraws unaccepted invites after 7 days.",
     size: "md",
     accent: "Built in 1 day · n8n + Unipile + Google Sheets",
-    image: "/images/linkedin-dm.png",
+    image: "/images/linkedin-dm.webp",
     githubLink: "https://github.com/SKYDARTIST/Linkedin-DM",
   },
   {
@@ -64,7 +77,8 @@ const projects: Project[] = [
     link: "https://career-pilot-ai-psi.vercel.app/",
     desc: "Autonomous pipeline: scrapes jobs, filters noise, ranks matches.",
     size: "md",
-    image: "/images/career-pilot.png",
+    image: "/images/career-pilot.webp",
+    framed: true,
   },
   {
     number: "05",
@@ -74,7 +88,8 @@ const projects: Project[] = [
     link: "https://lwl-dashboard.vercel.app/",
     desc: "Two-sided learning platform built in 24 hours. Students submit work, mentors review and grade in real time.",
     size: "md",
-    image: "/images/work-nexus.png",
+    image: "/images/work-nexus.webp",
+    framed: true,
   },
   {
     number: "06",
@@ -84,12 +99,31 @@ const projects: Project[] = [
     link: "https://mindmint.study",
     desc: "AI study tool — text → mindmaps, quizzes, flashcards.",
     size: "md",
-    image: "/images/work-mindmint.png",
+    image: "/images/work-mindmint.webp",
   },
 ];
 
 const Work = () => {
-  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+  const [activeVideo, setActiveVideo] = useState<VideoModalSource | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useCardEffects(gridRef, ".work-card");
+
+  const openProjectVideo = (project: Project) => {
+    if (project.videoId) {
+      setActiveVideo({
+        title: project.name,
+        embedUrl: `https://www.youtube.com/embed/${project.videoId}?autoplay=1`,
+        externalUrl: `https://www.youtube.com/watch?v=${project.videoId}`,
+      });
+    } else if (project.demoVideo) {
+      setActiveVideo({
+        title: project.name,
+        embedUrl: toDrivePreviewUrl(project.demoVideo),
+        externalUrl: project.demoVideo,
+      });
+    }
+  };
 
   return (
     <section className="work-section" id="work">
@@ -101,22 +135,25 @@ const Work = () => {
           Shipped projects. Real users. Real revenue.
         </p>
 
-        <div className="work-bento">
+        <div className="work-bento" ref={gridRef}>
           {projects.map((project) => (
-            <a
+            <article
               key={project.number}
-              href={project.link}
-              target={project.link === "#" ? undefined : "_blank"}
-              rel="noreferrer"
               data-cursor="disable"
               className={`work-card work-card--${project.size}`}
               style={project.gradient ? { background: project.gradient } : undefined}
             >
               {project.image && (
-                <div className="work-card__img-wrap">
+                <div
+                  className={`work-card__img-wrap${
+                    project.framed ? " work-card__img-wrap--framed" : ""
+                  }`}
+                >
                   <img
                     src={project.image}
-                    alt={project.name}
+                    alt={`${project.name} preview`}
+                    loading="lazy"
+                    decoding="async"
                     className="work-card__img"
                   />
                 </div>
@@ -125,27 +162,20 @@ const Work = () => {
               <div className="work-card__content">
                 <div className="work-card__top">
                   <span className="work-card__num">{project.number}</span>
-                  {project.videoId && (
-                    <button
-                      className="work-card__video-thumb"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setActiveVideoId(project.videoId!);
-                      }}
-                    >
-                      <img
-                        src={`https://img.youtube.com/vi/${project.videoId}/maxresdefault.jpg`}
-                        alt="Watch demo"
-                      />
-                      <span className="work-card__video-thumb-play">▶</span>
-                    </button>
-                  )}
-                  <MdArrowOutward className="work-card__arrow" />
+                  <MdArrowOutward className="work-card__arrow" aria-hidden="true" />
                 </div>
 
                 <div className="work-card__body">
-                  <h3 className="work-card__name">{project.name}</h3>
+                  <h3 className="work-card__name">
+                    <a
+                      href={project.link}
+                      target={project.link === "#" ? undefined : "_blank"}
+                      rel="noreferrer"
+                      className="work-card__stretched-link"
+                    >
+                      {project.name}
+                    </a>
+                  </h3>
                   <p className="work-card__category">{project.category}</p>
                   <p className="work-card__desc">{project.desc}</p>
                   {project.accent && (
@@ -162,30 +192,15 @@ const Work = () => {
                         target="_blank"
                         rel="noreferrer"
                         className="work-card__github"
-                        onClick={(e) => e.stopPropagation()}
                       >
                         GitHub
                       </a>
                     )}
-                    {project.demoVideo && (
-                      <a
-                        href={project.demoVideo}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="work-card__demo"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        ▶ Watch Demo
-                      </a>
-                    )}
-                    {project.videoId && (
+                    {(project.demoVideo || project.videoId) && (
                       <button
+                        type="button"
                         className="work-card__demo"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setActiveVideoId(project.videoId!);
-                        }}
+                        onClick={() => openProjectVideo(project)}
                       >
                         ▶ Watch Demo
                       </button>
@@ -193,35 +208,12 @@ const Work = () => {
                   </div>
                 </div>
               </div>
-            </a>
+            </article>
           ))}
         </div>
       </div>
 
-      {activeVideoId && (
-        <div
-          className="video-modal-overlay"
-          onClick={() => setActiveVideoId(null)}
-        >
-          <div
-            className="video-modal-content"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className="video-modal-close"
-              onClick={() => setActiveVideoId(null)}
-            >
-              ✕
-            </button>
-            <iframe
-              src={`https://www.youtube.com/embed/${activeVideoId}?autoplay=1`}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="video-modal-iframe"
-            />
-          </div>
-        </div>
-      )}
+      <VideoModal video={activeVideo} onClose={() => setActiveVideo(null)} />
     </section>
   );
 };

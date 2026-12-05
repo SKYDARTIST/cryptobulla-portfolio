@@ -1,7 +1,46 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./styles/Career.css";
 
+gsap.registerPlugin(ScrollTrigger);
+
 const Career = () => {
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      const careerTimeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".career-section",
+          start: "top 65%",
+          end: "bottom 70%",
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      careerTimeline
+        .fromTo(
+          ".career-timeline",
+          { scaleY: 0.08, opacity: 0 },
+          { scaleY: 1, opacity: 1, duration: 0.8, ease: "none" },
+          0
+        )
+        .fromTo(
+          ".career-info-box",
+          { opacity: 0.25, y: 20 },
+          { opacity: 1, y: 0, stagger: 0.12, duration: 0.5 },
+          0
+        );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   const featuredCerts = [
     { src: "/images/cert-python-bootcamp.jpg", alt: "The Ultimate Python Bootcamp: 50 Projects" },
     { src: "/images/cert-ai-agent.jpg", alt: "Agentic System Workflows" },
@@ -9,7 +48,7 @@ const Career = () => {
   ];
 
   return (
-    <div className="career-section section-container">
+    <div className="career-section section-container" ref={sectionRef}>
       <div className="career-container">
         <h2>
           Hard Problems, <span>Automation</span>
@@ -106,7 +145,13 @@ const Career = () => {
           {/* LARGE CERTIFICATES GRID */}
           <div className="certificates-grid">
             {featuredCerts.map((cert) => (
-              <img key={cert.alt} src={cert.src} alt={cert.alt} />
+              <img
+                key={cert.alt}
+                src={cert.src}
+                alt={cert.alt}
+                loading="lazy"
+                decoding="async"
+              />
             ))}
           </div>
           <div className="certificates-view-all">

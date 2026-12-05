@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Link } from "react-router-dom";
 import HoverLinks from "./HoverLinks";
@@ -10,6 +10,8 @@ gsap.registerPlugin(ScrollSmoother, ScrollTrigger);
 export let smoother: ScrollSmoother;
 
 const Navbar = () => {
+  const progressRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     smoother = ScrollSmoother.create({
       wrapper: "#smooth-wrapper",
@@ -23,24 +25,55 @@ const Navbar = () => {
 
     smoother.scrollTop(0);
 
-    let links = document.querySelectorAll(".header ul a[data-href]");
+    const links = document.querySelectorAll(".header ul a[data-href]");
+    const cleanups: Array<() => void> = [];
+
     links.forEach((elem) => {
-      let element = elem as HTMLAnchorElement;
-      element.addEventListener("click", (e) => {
+      const element = elem as HTMLAnchorElement;
+      const onClick = (e: MouseEvent) => {
         if (window.innerWidth > 1024) {
           e.preventDefault();
-          let elem = e.currentTarget as HTMLAnchorElement;
-          let section = elem.getAttribute("data-href");
+          const target = e.currentTarget as HTMLAnchorElement;
+          const section = target.getAttribute("data-href");
           smoother.scrollTo(section, true, "top top");
         }
-      });
+      };
+      element.addEventListener("click", onClick);
+      cleanups.push(() => element.removeEventListener("click", onClick));
     });
-    window.addEventListener("resize", () => {
+
+    const onResize = () => {
       ScrollSmoother.refresh(true);
+    };
+    window.addEventListener("resize", onResize);
+
+    const progressCtx = gsap.context(() => {
+      if (!progressRef.current) return;
+      gsap.fromTo(
+        progressRef.current,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#smooth-content",
+            start: "top top",
+            end: "bottom bottom",
+            scrub: true,
+          },
+        }
+      );
     });
+
+    return () => {
+      cleanups.forEach((fn) => fn());
+      window.removeEventListener("resize", onResize);
+      progressCtx.revert();
+    };
   }, []);
   return (
     <>
+      <div className="scroll-progress" ref={progressRef} aria-hidden="true" />
       <div className="header">
         <a href="/#" className="navbar-title" data-cursor="disable">
           Aakash

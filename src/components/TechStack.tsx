@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import "./styles/TechStack.css";
 
 const rowOne = [
@@ -35,8 +36,31 @@ const rowThree = [
 ];
 
 const TechStack = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+      },
+      { rootMargin: "120px 0px" }
+    );
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="tech-section" id="tech">
+    <section
+      className="tech-section"
+      id="tech"
+      ref={sectionRef}
+      data-paused={!inView}
+    >
       <div className="tech-intro">
         <div>
           <h2>
@@ -47,6 +71,11 @@ const TechStack = () => {
         <img
           src="https://streak-stats.demolab.com/?user=SKYDARTIST&theme=dark&background=0b080c&border=ffffff15&ring=7f40ff&fire=b464ff&currStreakLabel=b464ff&sideLabels=a1a1aa&dates=71717a&hide_border=false"
           alt="GitHub Streak"
+          loading="lazy"
+          decoding="async"
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
           className="tech-streak"
         />
       </div>

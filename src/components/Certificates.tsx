@@ -45,7 +45,7 @@ const Certificates = () => {
         <div className="certs-grid">
           {allCerts.map((cert) => (
             <div key={cert.alt} className="cert-card">
-              <img src={cert.src} alt={cert.alt} />
+              <img src={cert.src} alt={cert.alt} loading="lazy" decoding="async" />
               <p>{cert.alt}</p>
             </div>
           ))}

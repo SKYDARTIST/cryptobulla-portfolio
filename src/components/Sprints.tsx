@@ -1,5 +1,8 @@
+import { useRef, useState } from "react";
 import { MdArrowOutward, MdTimer } from "react-icons/md";
 import "./styles/Sprints.css";
+import VideoModal, { VideoModalSource } from "./VideoModal";
+import { useCardEffects } from "./utils/useCardEffects";
 
 type Sprint = {
   time: string;
@@ -9,8 +12,17 @@ type Sprint = {
   link: string;
   live?: boolean;
   image?: string;
+  framed?: boolean;
   demoVideo?: string;
 };
+
+function toDrivePreviewUrl(url: string): string {
+  const match = url.match(/\/file\/d\/([^/]+)/);
+  if (match?.[1]) {
+    return `https://drive.google.com/file/d/${match[1]}/preview`;
+  }
+  return url;
+}
 
 const sprints: Sprint[] = [
   {
@@ -20,7 +32,8 @@ const sprints: Sprint[] = [
     tools: "Next.js · NextAuth · Gmail API · Gemini AI · Supabase · TypeScript",
     link: "https://ai-email-client-aakash.vercel.app",
     live: true,
-    image: "/images/work-ai-mail.png",
+    image: "/images/work-ai-mail.webp",
+    framed: true,
   },
   {
     time: "48 hrs",
@@ -29,7 +42,7 @@ const sprints: Sprint[] = [
     tools: "React · TypeScript · Supabase",
     link: "https://flytbase-drone-survey-three.vercel.app/",
     live: true,
-    image: "/images/work-drone.png",
+    image: "/images/work-drone.webp",
     demoVideo: "https://drive.google.com/file/d/145JI2xWvi7Wdmp6khHZjV2Bi1_sH53LZ/view?usp=drivesdk",
   },
   {
@@ -39,7 +52,7 @@ const sprints: Sprint[] = [
     tools: "Next.js · Gemini 2.5 Flash · TypeScript · Tailwind v4",
     link: "https://cardekho-ai-advisor.vercel.app",
     live: true,
-    image: "/images/work-carmatch.png",
+    image: "/images/work-carmatch.webp",
   },
   {
     time: "2 hrs",
@@ -48,11 +61,16 @@ const sprints: Sprint[] = [
     tools: "React · Vite · Vercel",
     link: "https://llm-comparator.vercel.app",
     live: true,
-    image: "/images/work-llm.png",
+    image: "/images/work-llm.webp",
   },
 ];
 
 const Sprints = () => {
+  const [activeVideo, setActiveVideo] = useState<VideoModalSource | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useCardEffects(gridRef, ".sprint-card");
+
   return (
     <section className="sprints-section" id="sprints">
       <div className="sprints-inner section-container">
@@ -71,30 +89,46 @@ const Sprints = () => {
           </div>
         </div>
 
-        <div className="sprints-grid">
+        <div className="sprints-grid" ref={gridRef}>
           {sprints.map((sprint) => (
-            <a
+            <article
               key={sprint.name}
-              href={sprint.link}
-              target={sprint.link === "#" ? undefined : "_blank"}
-              rel="noreferrer"
               data-cursor="disable"
               className="sprint-card"
             >
               {sprint.image && (
-                <div className="sprint-card__img-wrap">
-                  <img src={sprint.image} alt={sprint.name} className="sprint-card__img" />
+                <div
+                  className={`sprint-card__img-wrap${
+                    sprint.framed ? " sprint-card__img-wrap--framed" : ""
+                  }`}
+                >
+                  <img
+                    src={sprint.image}
+                    alt={`${sprint.name} preview`}
+                    loading="lazy"
+                    decoding="async"
+                    className="sprint-card__img"
+                  />
                 </div>
               )}
               <div className="sprint-card__top">
                 <span className="sprint-card__time">
                   <MdTimer /> {sprint.time}
                 </span>
-                <MdArrowOutward className="sprint-card__arrow" />
+                <MdArrowOutward className="sprint-card__arrow" aria-hidden="true" />
               </div>
 
               <div className="sprint-card__body">
-                <h3 className="sprint-card__name">{sprint.name}</h3>
+                <h3 className="sprint-card__name">
+                  <a
+                    href={sprint.link}
+                    target={sprint.link === "#" ? undefined : "_blank"}
+                    rel="noreferrer"
+                    className="sprint-card__stretched-link"
+                  >
+                    {sprint.name}
+                  </a>
+                </h3>
                 <p className="sprint-card__desc">{sprint.desc}</p>
               </div>
 
@@ -108,22 +142,28 @@ const Sprints = () => {
                     </span>
                   )}
                   {sprint.demoVideo && (
-                    <a
-                      href={sprint.demoVideo}
-                      target="_blank"
-                      rel="noreferrer"
+                    <button
+                      type="button"
                       className="sprint-card__demo"
-                      onClick={(e) => e.stopPropagation()}
+                      onClick={() =>
+                        setActiveVideo({
+                          title: sprint.name,
+                          embedUrl: toDrivePreviewUrl(sprint.demoVideo!),
+                          externalUrl: sprint.demoVideo,
+                        })
+                      }
                     >
                       ▶ Demo
-                    </a>
+                    </button>
                   )}
                 </div>
               </div>
-            </a>
+            </article>
           ))}
         </div>
       </div>
+
+      <VideoModal video={activeVideo} onClose={() => setActiveVideo(null)} />
     </section>
   );
 };

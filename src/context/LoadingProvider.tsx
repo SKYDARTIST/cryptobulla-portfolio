@@ -5,7 +5,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import Loading, { setProgress } from "../components/Loading";
+import Loading from "../components/Loading";
 
 interface LoadingType {
   isLoading: boolean;
@@ -16,9 +16,8 @@ interface LoadingType {
 export const LoadingContext = createContext<LoadingType | null>(null);
 
 export const LoadingProvider = ({ children }: PropsWithChildren) => {
-  const alreadyLoaded = sessionStorage.getItem("portfolioLoaded") === "true";
-  const [isLoading, setIsLoading] = useState(!alreadyLoaded);
-  const [loading, setLoading] = useState(alreadyLoaded ? 100 : 0);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loading, setLoading] = useState(100);
 
   const value = {
     isLoading,
@@ -27,33 +26,15 @@ export const LoadingProvider = ({ children }: PropsWithChildren) => {
   };
 
   useEffect(() => {
-    if (alreadyLoaded) {
-      document.body.style.overflow = "";
+    document.body.style.overflow = "";
+    const timer = setTimeout(() => {
       import("../components/utils/initialFX").then((mod) => {
         if (mod.initialFX) mod.initialFX();
       });
-      return;
-    }
-
-    document.body.style.overflow = "hidden";
-
-    const { loaded, clear } = setProgress(setLoading);
-
-    const finish = () => {
-      loaded().then(() => {
-        sessionStorage.setItem("portfolioLoaded", "true");
-      });
-    };
-
-    if (document.readyState === "complete") {
-      finish();
-    } else {
-      window.addEventListener("load", finish);
-    }
+    }, 100);
 
     return () => {
-      window.removeEventListener("load", finish);
-      clear();
+      clearTimeout(timer);
     };
   }, []);
 

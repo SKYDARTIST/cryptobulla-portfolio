@@ -91,6 +91,23 @@
   height: 160px;
 }
 
+.work-card__img-wrap--framed {
+  padding: 16px 16px 0;
+  background: radial-gradient(
+    circle at top center,
+    rgba(194, 164, 255, 0.12),
+    rgba(18, 13, 24, 0.95) 75%
+  );
+  box-sizing: border-box;
+}
+
+.work-card__img-wrap--framed .work-card__img {
+  border-radius: 10px 10px 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
 .work-card__img {
   width: 100%;
   height: 100%;
@@ -100,7 +117,24 @@
   transition: transform 0.5s ease;
 }
 
-.work-card:hover .work-card__img {
+.work-card:hover .work-card__img-wrap--framed {
+  padding: 16px 16px 0;
+  background: radial-gradient(
+    circle at top center,
+    rgba(194, 164, 255, 0.12),
+    rgba(18, 13, 24, 0.95) 75%
+  );
+  box-sizing: border-box;
+}
+
+.work-card__img-wrap--framed .work-card__img {
+  border-radius: 10px 10px 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.work-card__img {
   transform: scale(1.04);
 }
 
@@ -118,13 +152,14 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    circle at top right,
-    rgba(127, 64, 255, 0.12),
+    420px circle at var(--spot-x, 80%) var(--spot-y, 15%),
+    rgba(194, 164, 255, 0.16),
     transparent 60%
   );
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.35s ease;
   pointer-events: none;
+  z-index: 3;
 }
 
 .work-card:hover {
@@ -191,6 +226,24 @@
   margin: 0;
   line-height: 1.15;
   color: #f4f4f5;
+}
+
+.work-card__stretched-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.work-card__stretched-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.work-card__stretched-link:focus-visible {
+  outline: 2px solid var(--accentColor);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 .work-card--lg .work-card__name {
@@ -294,6 +347,8 @@
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+  position: relative;
+  z-index: 2;
 }
 
 .work-card__github {
@@ -332,6 +387,8 @@
   border-radius: 999px;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
+  font-family: inherit;
   transition: all 0.2s ease;
   flex-shrink: 0;
 }
@@ -342,58 +399,7 @@
   color: var(--accentColor);
 }
 
-/* Video Modal */
-.video-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(6px);
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
 
-.video-modal-content {
-  position: relative;
-  width: 100%;
-  max-width: 900px;
-  aspect-ratio: 16 / 9;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.video-modal-iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
-  display: block;
-}
-
-.video-modal-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 10;
-  background: rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #f4f4f5;
-  font-size: 14px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s ease;
-}
-
-.video-modal-close:hover {
-  background: rgba(255, 255, 255, 0.15);
-}
 
 /* Responsive */
 @media only screen and (max-width: 1400px) {
@@ -420,7 +426,7 @@
 @media only screen and (max-width: 1024px) {
   .work-bento {
     grid-template-columns: repeat(2, 1fr);
-    grid-auto-rows: 220px;
+    grid-auto-rows: auto;
   }
   .work-card--lg,
   .work-card--md,
@@ -428,14 +434,12 @@
     grid-column: span 2;
     grid-row: span 1;
   }
-  .work-card--lg {
-    grid-row: span 2;
-  }
 }
 
 @media only screen and (max-width: 700px) {
   .work-section {
     padding: 80px 0;
+    margin-bottom: 100px;
   }
   .work-section h2 {
     font-size: 42px;
@@ -450,8 +454,14 @@
     gap: 16px;
   }
   .work-card {
-    padding: 24px;
+    padding: 0;
     min-height: 200px;
+  }
+  .work-card__content {
+    padding: 20px;
+  }
+  .work-card__footer {
+    flex-wrap: wrap;
   }
   .work-card--lg,
   .work-card--md,

@@ -7,11 +7,13 @@ const Scene = () => {
         <div className="character-model character-loaded">
           <div className="character-rim"></div>
           <div className="character-avatar-wrap">
-            <img
-              src="/images/aakash_hero.png"
-              alt="Aakash - AI Automation & Growth Engineer"
-              className="character-avatar-img"
-            />
+            <div className="character-parallax">
+              <img
+                src="/images/aakash_hero.webp"
+                alt="Aakash - AI Automation & Growth Engineer"
+                className="character-avatar-img"
+              />
+            </div>
           </div>
         </div>
       </div>

@@ -17,9 +17,10 @@ const About = () => {
             target="_blank"
             rel="noreferrer"
             style={{
-              color: "var(--purple)",
-              fontWeight: "bold",
-              textDecoration: "none",
+              color: "var(--accentColor)",
+              fontWeight: 600,
+              textDecoration: "underline",
+              textUnderlineOffset: "3px",
             }}
           >
             PDF Editor & AI: Anti-Gravity

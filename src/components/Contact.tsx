@@ -1,5 +1,8 @@
-import { MdArrowOutward, MdCopyright } from "react-icons/md";
+import { useEffect, useRef, useState } from "react";
+import { MdArrowOutward, MdCheck, MdContentCopy, MdCopyright } from "react-icons/md";
 import "./styles/Contact.css";
+
+const EMAIL = "aakashbuildss@gmail.com";
 
 const socials = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/akash-g-4a5307304/" },
@@ -12,6 +15,26 @@ const socials = [
 ];
 
 const Contact = () => {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  };
+
   return (
     <section className="contact-section" id="contact">
       <div className="contact-inner">
@@ -21,14 +44,27 @@ const Contact = () => {
           something <span>real.</span>
         </h2>
 
-        <a
-          href="mailto:aakashbuildss@gmail.com"
-          className="contact-cta"
-          data-cursor="disable"
-        >
-          aakashbuildss@gmail.com
-          <MdArrowOutward />
-        </a>
+        <div className="contact-cta-row">
+          <a
+            href={`mailto:${EMAIL}`}
+            className="contact-cta"
+            data-cursor="disable"
+          >
+            {EMAIL}
+            <MdArrowOutward />
+          </a>
+
+          <button
+            type="button"
+            className={`contact-copy-btn${copied ? " contact-copy-btn--copied" : ""}`}
+            onClick={handleCopyEmail}
+            data-cursor="disable"
+            aria-label={copied ? "Email copied to clipboard" : "Copy email address"}
+          >
+            {copied ? <MdCheck /> : <MdContentCopy />}
+            <span>{copied ? "Copied!" : "Copy email"}</span>
+          </button>
+        </div>
 
         <div className="contact-grid">
           <div className="contact-col">

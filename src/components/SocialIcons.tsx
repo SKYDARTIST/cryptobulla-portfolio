@@ -1,69 +1,78 @@
-import {
-  FaGithub,
-  FaXTwitter,
-} from "react-icons/fa6";
+import { FaGithub, FaXTwitter } from "react-icons/fa6";
 import "./styles/SocialIcons.css";
 import { TbNotes } from "react-icons/tb";
 import { useEffect } from "react";
+import gsap from "gsap";
 import HoverLinks from "./HoverLinks";
 
 const SocialIcons = () => {
   useEffect(() => {
-    const social = document.getElementById("social") as HTMLElement;
+    const social = document.getElementById("social");
+    if (
+      !social ||
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const cleanups: Array<() => void> = [];
 
     social.querySelectorAll("span").forEach((item) => {
       const elem = item as HTMLElement;
-      const link = elem.querySelector("a") as HTMLElement;
+      const link = elem.querySelector("a") as HTMLElement | null;
+      if (!link) return;
 
-      const rect = elem.getBoundingClientRect();
-      let mouseX = rect.width / 2;
-      let mouseY = rect.height / 2;
-      let currentX = 0;
-      let currentY = 0;
-
-      const updatePosition = () => {
-        currentX += (mouseX - currentX) * 0.1;
-        currentY += (mouseY - currentY) * 0.1;
-
-        link.style.setProperty("--siLeft", `${currentX}px`);
-        link.style.setProperty("--siTop", `${currentY}px`);
-
-        requestAnimationFrame(updatePosition);
-      };
+      const xTo = gsap.quickTo(link, "x", { duration: 0.35, ease: "power3.out" });
+      const yTo = gsap.quickTo(link, "y", { duration: 0.35, ease: "power3.out" });
 
       const onMouseMove = (e: MouseEvent) => {
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        if (x < 40 && x > 10 && y < 40 && y > 5) {
-          mouseX = x;
-          mouseY = y;
-        } else {
-          mouseX = rect.width / 2;
-          mouseY = rect.height / 2;
-        }
+        const rect = elem.getBoundingClientRect();
+        const relX = e.clientX - (rect.left + rect.width / 2);
+        const relY = e.clientY - (rect.top + rect.height / 2);
+        xTo(relX * 0.45);
+        yTo(relY * 0.45);
       };
 
-      document.addEventListener("mousemove", onMouseMove);
+      const onMouseLeave = () => {
+        xTo(0);
+        yTo(0);
+      };
 
-      updatePosition();
+      elem.addEventListener("mousemove", onMouseMove);
+      elem.addEventListener("mouseleave", onMouseLeave);
 
-      return () => {
+      cleanups.push(() => {
         elem.removeEventListener("mousemove", onMouseMove);
-      };
+        elem.removeEventListener("mouseleave", onMouseLeave);
+      });
     });
+
+    return () => {
+      cleanups.forEach((fn) => fn());
+    };
   }, []);
 
   return (
     <div className="icons-section">
       <div className="social-icons" data-cursor="icons" id="social">
         <span>
-          <a href="https://github.com/SKYDARTIST" target="_blank">
+          <a
+            href="https://github.com/SKYDARTIST"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="GitHub profile"
+          >
             <FaGithub />
           </a>
         </span>
         <span>
-          <a href="https://x.com/AakashBuild" target="_blank">
+          <a
+            href="https://x.com/AakashBuild"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="X (Twitter) profile"
+          >
             <FaXTwitter />
           </a>
         </span>
@@ -72,6 +81,7 @@ const SocialIcons = () => {
         className="resume-button"
         href="/resume.pdf"
         target="_blank"
+        rel="noreferrer"
         data-cursor="disable"
       >
         <HoverLinks text="RESUME" />

@@ -149,9 +149,16 @@
   color: #a1a1aa;
 }
 
-/* Pause on hover */
-.tech-marquee:hover .tech-marquee__track {
+/* Pause on hover or when off-screen */
+.tech-marquee:hover .tech-marquee__track,
+.tech-section[data-paused="true"] .tech-marquee__track {
   animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-marquee__track {
+    animation: none;
+  }
 }
 
 @media only screen and (max-width: 1024px) {

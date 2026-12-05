@@ -13,26 +13,54 @@
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  height: 95%;
+  height: 92%;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   z-index: 2;
 }
 
+.character-parallax {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  will-change: transform;
+}
+
 .character-avatar-img {
   height: 100%;
   width: auto;
+  max-width: min(92vw, 760px);
   object-fit: contain;
   object-position: bottom;
   mix-blend-mode: screen;
   /* Fade all 4 edges into black to kill the square box */
   -webkit-mask-image:
-    radial-gradient(ellipse 80% 90% at 50% 60%, black 55%, transparent 100%);
+    radial-gradient(ellipse 80% 90% at 50% 58%, black 52%, transparent 100%);
   mask-image:
-    radial-gradient(ellipse 80% 90% at 50% 60%, black 55%, transparent 100%);
-  filter: drop-shadow(0 0 80px rgba(180, 100, 255, 0.6));
+    radial-gradient(ellipse 80% 90% at 50% 58%, black 52%, transparent 100%);
+  filter: drop-shadow(0 0 80px rgba(180, 100, 255, 0.55));
   animation: avatarFloat 4s ease-in-out infinite;
+}
+
+@media screen and (max-width: 1024px) {
+  .character-avatar-wrap {
+    height: 54%;
+    bottom: 20%;
+    align-items: center;
+  }
+
+  .character-avatar-img {
+    max-width: 88vw;
+    object-position: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character-avatar-img {
+    animation: none;
+  }
 }
 
 @keyframes avatarFloat {
