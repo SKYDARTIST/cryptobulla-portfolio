@@ -19,6 +19,7 @@ type Project = {
   demoVideo?: string;
   videoId?: string;
   githubLink?: string;
+  linkLabel?: string;
 };
 
 function toDrivePreviewUrl(url: string): string {
@@ -45,6 +46,18 @@ const projects: Project[] = [
   },
   {
     number: "02",
+    name: "Aum Explains",
+    category: "Video Production Automation",
+    tools: "JavaScript · Three.js · Playwright · FFmpeg · ElevenLabs",
+    link: "https://www.instagram.com/aum.explains/",
+    linkLabel: "Watch on Instagram",
+    desc: "Built a repeatable pipeline for Hindi short-form explainers: render 3D scenes, sync voiceovers and subtitles, and export vertical video for Instagram Reels and YouTube Shorts.",
+    size: "lg",
+    accent: "1M+ views in 30 days",
+    image: "/images/work-aum-explains.webp",
+  },
+  {
+    number: "03",
     name: "AEO-Pixii",
     category: "AI Tool / 48hr Build",
     tools: "Next.js · Gemini 2.5 Flash · SerpAPI · Vercel",
@@ -58,7 +71,7 @@ const projects: Project[] = [
     githubLink: "https://github.com/SKYDARTIST/AEO-Pixii",
   },
   {
-    number: "03",
+    number: "04",
     name: "LinkedIn DM Automation",
     category: "Automation / n8n",
     tools: "n8n · Unipile · Google Sheets",
@@ -70,7 +83,7 @@ const projects: Project[] = [
     githubLink: "https://github.com/SKYDARTIST/Linkedin-DM",
   },
   {
-    number: "04",
+    number: "05",
     name: "CareerPilot AI",
     category: "AI Agent / Automation",
     tools: "Next.js · n8n · Gemini · Claude API",
@@ -81,7 +94,7 @@ const projects: Project[] = [
     framed: true,
   },
   {
-    number: "05",
+    number: "06",
     name: "Nexus",
     category: "EdTech / Full Stack",
     tools: "Next.js · Supabase · JWT · Tailwind",
@@ -92,7 +105,7 @@ const projects: Project[] = [
     framed: true,
   },
   {
-    number: "06",
+    number: "07",
     name: "MindMint",
     category: "Web App / AI",
     tools: "Next.js · Firebase · Gemini · TypeScript",
@@ -132,7 +145,7 @@ const Work = () => {
           My <span>Work</span>
         </h2>
         <p className="work-subtitle">
-          Shipped projects. Real users. Real revenue.
+          Products, automations, and creative projects.
         </p>
 
         <div className="work-bento" ref={gridRef}>
@@ -180,6 +193,17 @@ const Work = () => {
                   <p className="work-card__desc">{project.desc}</p>
                   {project.accent && (
                     <p className="work-card__accent">{project.accent}</p>
+                  )}
+                  {project.linkLabel && (
+                    <a
+                      href={project.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="work-card__github work-card__external"
+                    >
+                      {project.linkLabel}
+                      <MdArrowOutward aria-hidden="true" />
+                    </a>
                   )}
                 </div>
 

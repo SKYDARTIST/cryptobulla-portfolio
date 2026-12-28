@@ -374,6 +374,15 @@
   color: #f4f4f5;
 }
 
+.work-card__external {
+  position: relative;
+  z-index: 2;
+  min-height: 44px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #f4f4f5;
+}
+
 .work-card__demo {
   display: inline-flex;
   align-items: center;
